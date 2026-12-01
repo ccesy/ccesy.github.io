@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="306" viewBox="0 0 600 306" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">视差：同一个目标点在左右图中的横向位置差</title>
+  <desc id="desc">按相同的像素刻度上下排列两张图的同一行。左图的点在 420 像素处，右图在 120 像素处，两图主点都在 320 像素处。两个绿点的横向间隔是 300 像素。</desc>
+  <style>
+    text { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif; fill: #243630; }
+    .title { font-size: 26px; font-weight: 700; }
+    .note { font-size: 18px; fill: #4a5e56; }
+    .label { font-size: 22px; }
+    .value { font-size: 23px; font-weight: 700; fill: #086653; }
+  </style>
+  <rect width="600" height="306" rx="10" fill="#fafaf6"/>
+  <text class="title" x="22" y="41">同一个点，在两张照片里错开了多少？</text>
+  <text class="note" x="22" y="72">对齐两个画面的左边缘；虚线标出共同的主点（320 px）。</text>
+  <g fill="#fff" stroke="#a3b2a9" stroke-width="1.5">
+    <rect x="84" y="96" width="480" height="46" rx="4"/>
+    <rect x="84" y="164" width="480" height="46" rx="4"/>
+  </g>
+  <path d="M85 119H563 M85 187H563" stroke="#d3dbd5" fill="none"/>
+  <path d="M324 97V141 M324 165V209" stroke="#6c7f75" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+  <g class="label">
+    <text x="22" y="127">左图</text><text x="22" y="195">右图</text>
+  </g>
+  <path d="M399 126V239 M174 194V239" stroke="#619389" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+  <g fill="#08745e" stroke="#fff" stroke-width="2">
+    <circle cx="399" cy="119" r="7"/><circle cx="174" cy="187" r="7"/>
+  </g>
+  <g class="value" stroke="#fff" stroke-width="4" paint-order="stroke">
+    <text x="413" y="128">420 px</text><text x="188" y="196">120 px</text>
+  </g>
+  <path d="M174 241H399 M174 234V248 M399 234V248" stroke="#086653" stroke-width="2.5" fill="none"/>
+  <text class="value" x="286.5" y="281" text-anchor="middle">视差 d = 300 px</text>
+</svg>

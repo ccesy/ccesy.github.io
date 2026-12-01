@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="433" viewBox="0 0 600 433" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">三角测量：从两个已知位置看向同一个目标点</title>
+  <desc id="desc">俯视图按比例绘制。左相机 L 和右相机 R 相距 12 厘米。目标 P 在基线前方 24 厘米，垂足 H 在左相机右侧 4 厘米。左底角 α 和右底角 β 都从基线向三角形内测量。两条实线是视线，PH 是深度。</desc>
+  <style>
+    text { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif; fill: #243630; }
+    .title { font-size: 26px; font-weight: 700; }
+    .label { font-size: 21px; }
+    .value { font-size: 22px; font-weight: 700; }
+    .greek { font: italic 24px Georgia, serif; }
+  </style>
+  <rect width="600" height="433" rx="10" fill="#fafaf6"/>
+  <text class="title" x="22" y="41">两条视线相交，交点就是目标的位置</text>
+  <path d="M202 81H376 M290 345H376" stroke="#a8b7ae" stroke-width="1.3" stroke-dasharray="4 5" fill="none"/>
+  <path d="M158 345L202 81L290 345Z" fill="#e4f1e9"/>
+  <path d="M202 81V345" stroke="#84612a" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M202 334H213V345" stroke="#84612a" stroke-width="1.5" fill="none"/>
+  <path d="M158 345L202 81L290 345" stroke="#08745e" stroke-width="3" fill="none"/>
+  <path d="M158 345H290" stroke="#35483f" stroke-width="2.5"/>
+  <g stroke="#526c5e" stroke-width="1.5" fill="none">
+    <path d="M181 345A23 23 0 0 0 161.78 322.31"/>
+    <path d="M265 345A25 25 0 0 1 282.09 321.28"/>
+  </g>
+  <text class="greek" x="180" y="323">α</text><text class="greek" x="252" y="325">β</text>
+  <g fill="#35483f"><circle cx="158" cy="345" r="5"/><circle cx="290" cy="345" r="5"/></g>
+  <circle cx="202" cy="81" r="7" fill="#08745e" stroke="#fff" stroke-width="2"/>
+  <text class="value" x="216" y="76">目标 P</text>
+  <path d="M118 204H154L180.55 209.7" stroke="#779186" fill="none"/>
+  <text class="label" x="43" y="210">左视线</text>
+  <text class="label" x="247" y="191">右视线</text>
+  <path d="M380 81V345 M373 81H387 M373 345H387" stroke="#84612a" stroke-width="2" fill="none"/>
+  <text class="value" x="392" y="221">深度 Z = 24 cm</text>
+  <g class="label">
+    <text x="145" y="363" text-anchor="end">左相机 L</text>
+    <text x="202" y="370" text-anchor="middle">H</text>
+    <text x="302" y="366">右相机 R</text>
+  </g>
+  <path d="M158 380V390 M290 380V390 M158 385H290" stroke="#35483f" stroke-width="2" fill="none"/>
+  <text class="value" x="224" y="416" text-anchor="middle">基线 B = 12 cm</text>
+</svg>

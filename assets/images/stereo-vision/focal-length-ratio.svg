@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="546" viewBox="0 0 640 546" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">图 3：为什么像素偏移除以焦距，就是横向偏移与向前距离的比例？</title>
+  <desc id="desc">俯视左相机，两幅图中的上方都是前方，右边都是相机右方。左边把光心附近放大：前方 3 毫米处的虚拟成像面用透明片表示。假设一个像素宽 0.005 毫米，则焦距为 600 个像素宽；主点在 320，指尖像在 420，相差 100 个像素宽，即 0.5 毫米。右边沿同一条视线，在前方 6 厘米处向右偏 1 厘米，在前方 24 厘米处向右偏 4 厘米。横向偏移与向前距离之比始终为六分之一。</desc>
+  <style>
+    text { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif; fill: #243630; }
+    .title { font-size: 27px; font-weight: 700; }
+    .heading { font-size: 23px; font-weight: 700; }
+    .label { font-size: 20px; }
+    .note { font-size: 18px; fill: #485d54; }
+    .forward { fill: #825a22; }
+    .across { fill: #086653; }
+    .value { font-size: 23px; font-weight: 700; }
+    .sum { font-size: 25px; font-weight: 700; fill: #174c3e; }
+    .axis { stroke: #9b702c; stroke-width: 3; }
+    .offset { stroke: #08745e; stroke-width: 4; }
+    .ray { stroke: #344b40; stroke-width: 3; }
+    .guide { stroke: #71847a; stroke-width: 1.5; fill: none; }
+  </style>
+  <rect width="640" height="546" rx="10" fill="#fafaf6"/>
+  <text class="title" x="22" y="39">为什么是「100 除以 600」？</text>
+  <text class="note" x="22" y="68">两幅都俯视左相机：图的上方是正前方，右边是相机的右边。</text>
+
+  <rect x="14" y="87" width="300" height="372" rx="9" fill="#fffefa" stroke="#cfdad1"/>
+  <text class="heading" x="30" y="121">① 镜头前的透明片</text>
+  <text class="note" x="30" y="150">举例：一个像素宽 0.005 mm</text>
+  <path d="M30 236H298" stroke="#71847a" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M128 428V236H160Z" fill="#deeee4"/>
+  <path class="axis" d="M128 428V236"/>
+  <path class="offset" d="M128 236H160"/>
+  <path class="ray" d="M128 428L160 236"/>
+  <path class="guide" d="M128 244H136V236 M95 208L124 231 M184 208L164 231"/>
+  <text class="label" x="114" y="202" text-anchor="end">主点 320</text>
+  <text class="label" x="173" y="202">指尖像 420</text>
+  <circle cx="128" cy="236" r="4" fill="#fffefa" stroke="#344b40" stroke-width="2"/>
+  <circle id="image-point" cx="160" cy="236" r="5" fill="#08745e"/>
+  <circle id="image-origin" cx="128" cy="428" r="6" fill="#344b40"/>
+  <text class="note" x="30" y="258">透明片</text>
+  <text class="note forward" x="116" y="297" text-anchor="end">向前量焦距</text>
+  <text class="value forward" x="113" y="335" text-anchor="end">600 px</text>
+  <text class="label forward" x="113" y="371" text-anchor="end">(3 mm)</text>
+  <path d="M163 241L178 258H184" fill="none" stroke="#598778" stroke-width="1.5"/>
+  <text class="label across" x="188" y="266">向右 100 px</text>
+  <text class="label across" x="188" y="294">(0.5 mm)</text>
+  <text class="label" x="144" y="436">左相机光心</text>
+
+  <rect x="326" y="87" width="300" height="372" rx="9" fill="#f7faf6" stroke="#cfdad1"/>
+  <text class="heading" x="342" y="121">② 沿同一条视线看指尖</text>
+  <text class="note" x="342" y="150">换成厘米，看真实场景</text>
+  <path d="M427 428V188H467Z" fill="#deeee4"/>
+  <path class="axis" d="M427 428V188"/>
+  <path class="offset" d="M427 188H467 M427 368H437"/>
+  <path class="ray" d="M427 428L467 188"/>
+  <path class="guide" d="M427 196H435V188"/>
+  <circle id="fingertip" cx="467" cy="188" r="6" fill="#08745e" stroke="#fff" stroke-width="1.5"/>
+  <circle id="near-point" cx="437" cy="368" r="4" fill="#08745e"/>
+  <circle id="scene-origin" cx="427" cy="428" r="6" fill="#344b40"/>
+  <text class="label" x="480" y="187">指尖</text>
+  <text class="label forward" x="410" y="271" text-anchor="end">向前</text>
+  <text class="value forward" x="410" y="310" text-anchor="end">24 cm</text>
+  <path d="M469 194L480 210H486 M443 368H460" fill="none" stroke="#598778" stroke-width="1.5"/>
+  <text class="label across" x="490" y="217">向右 4 cm</text>
+  <text class="label" x="466" y="364">前方 6 cm 处</text>
+  <text class="label across" x="466" y="392">向右 1 cm</text>
+  <text class="label" x="443" y="436">同一个光心</text>
+
+  <text class="sum" x="320" y="498" text-anchor="middle">100 px ÷ 600 px = 4 cm ÷ 24 cm = 1/6</text>
+  <text class="note" x="320" y="530" text-anchor="middle">左图放大了镜头附近；两条深色斜边代表同一条视线。</text>
+</svg>
