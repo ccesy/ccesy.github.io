@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.stereo_article %}{% include note-title.html note=page %} · {% endif %}ccesy 的机器人笔记</title>
+  <title>{% if page.subseries %}{% include note-title.html note=page %} · {% endif %}ccesy 的机器人笔记</title>
   <style>
     body {
       max-width: 640px;
@@ -27,6 +27,10 @@
     details {
       border-top: 1px solid #ccd2ca;
       padding: 0.65rem 0;
+    }
+
+    aside details > details {
+      margin-left: 1rem;
     }
 
     summary {
@@ -80,49 +84,42 @@
       <h2 id="series-title">按系列读笔记</h2>
 
       {% assign note_pages = site.pages | where: "notebook_note", true %}
-      {% assign stereo_articles = note_pages | where: "stereo_article", true | sort: "name" %}
-      {% assign other_notes = note_pages | where_exp: "note", "note.stereo_article != true" %}
-      {% assign all_notes = site.posts | concat: other_notes %}
+      {% assign all_notes = site.posts | concat: note_pages %}
+      {% assign subseries = site.defaults | map: "values" | where_exp: "values", "values.subseries != nil" %}
       {% assign defaults = "计算机视觉（CV）|SLAM|工程实践" | split: "|" %}
       {% assign custom = all_notes | map: "series" | compact | uniq %}
       {% assign series_names = defaults | concat: custom | uniq %}
 
       {% for name in series_names %}
         {% assign articles = all_notes | where: "series", name %}
-        {% assign article_count = articles.size %}
-        {% if name == "计算机视觉（CV）" %}
-          {% assign article_count = article_count | plus: stereo_articles.size %}
-        {% endif %}
+        {% assign series_groups = subseries | where: "series", name %}
+        {% assign subseries_names = series_groups | map: "subseries" | uniq %}
+        {% assign direct_articles = articles | where_exp: "article", "article.subseries == nil" %}
 
         <details{% if page.series == name %} open{% endif %}>
           <summary>
             {{ name | escape }}
-            <small>（{{ article_count }} 篇）</small>
+            <small>（{{ articles.size }} 篇）</small>
           </summary>
 
-          {% if name == "计算机视觉（CV）" %}
-            <details style="margin-left:1rem"{% if page.stereo_article %} open{% endif %}>
-              <summary>从零实现双目视觉</summary>
-              {% if stereo_articles.size > 0 %}
-                <ul>
-                  {% for note in stereo_articles %}
-                    <li><a href="{{ note.url | relative_url | escape }}"{% if page.url == note.url %} aria-current="page"{% endif %}>{% include note-title.html note=note %}</a></li>
-                  {% endfor %}
-                </ul>
-              {% endif %}
-            </details>
-          {% endif %}
-          {% if articles.size > 0 %}
-            <ul>
-              {% for article in articles %}
-                <li>
-                  <a href="{{ article.url | relative_url | escape }}">
-                    {{ article.title | escape }}
-                  </a>
-                </li>
+          {% for subseries_name in subseries_names %}
+            {% assign subseries_articles = articles | where: "subseries", subseries_name | sort: "name" %}
+            {% assign topic_names = series_groups | where: "subseries", subseries_name | map: "topic" | compact | uniq %}
+            <details{% if page.series == name and page.subseries == subseries_name %} open{% endif %}>
+              <summary>{{ subseries_name | escape }}</summary>
+              {% for topic in topic_names %}
+                {% assign topic_articles = subseries_articles | where: "topic", topic %}
+                <details{% if page.series == name and page.subseries == subseries_name and page.topic == topic %} open{% endif %}>
+                  <summary>{{ topic | escape }}</summary>
+                  {% include note-list.html notes=topic_articles %}
+                </details>
               {% endfor %}
-            </ul>
-          {% elsif name != "计算机视觉（CV）" %}
+              {% assign ungrouped_articles = subseries_articles | where_exp: "note", "note.topic == nil" %}
+              {% include note-list.html notes=ungrouped_articles %}
+            </details>
+          {% endfor %}
+          {% include note-list.html notes=direct_articles %}
+          {% if direct_articles.size == 0 and subseries_names.size == 0 %}
             <p>这个系列还没有文章。</p>
           {% endif %}
         </details>

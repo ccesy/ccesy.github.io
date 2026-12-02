@@ -1,0 +1,7 @@
+{% if include.notes.size > 0 %}
+  <ul>
+    {% for note in include.notes %}
+      <li><a href="{{ note.url | relative_url | escape }}"{% if page.url == note.url %} aria-current="page"{% endif %}>{% include note-title.html note=note %}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}

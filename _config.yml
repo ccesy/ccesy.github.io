@@ -14,5 +14,28 @@ defaults:
       type: pages
     values:
       series: 计算机视觉（CV）
-      stereo_article: true
+      subseries: 从零实现双目视觉
       permalink: /notes/stereo-vision/:basename/
+  - scope:
+      path: "_notes/vslam/*.md"
+      type: pages
+    values:
+      series: SLAM
+      subseries: VSLAM
+      permalink: /notes/vslam/:basename/
+  - scope:
+      path: "_notes/vslam/math-basics/*.md"
+      type: pages
+    values:
+      series: SLAM
+      subseries: VSLAM
+      topic: 数学基础
+      permalink: /notes/vslam/math-basics/:basename/
+  - scope:
+      path: "_notes/vslam/slam-tech/*.md"
+      type: pages
+    values:
+      series: SLAM
+      subseries: VSLAM
+      topic: SLAM技术
+      permalink: /notes/vslam/slam-tech/:basename/

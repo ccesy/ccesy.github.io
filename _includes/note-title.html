@@ -1,4 +1,4 @@
-{%- if include.note.stereo_article -%}
+{%- if include.note.subseries -%}
   {{- include.note.name | split: '.' | pop | join: '.' | escape -}}
 {%- else -%}
   {{- include.note.title | escape -}}
