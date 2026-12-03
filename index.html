@@ -1,15 +1,63 @@
 ---
 layout: notebook
 title: ccesy 的机器人笔记
+kicker: 机器人视觉 · SLAM · 感知笔记
 ---
-    <p>这个博客用来整理我在学习和实践中留下的笔记，也记录当时是怎么想的。</p>
+<p class="home-lead">这个博客用来整理我在学习和实践中留下的笔记，也记录当时是怎么想的。</p>
 
-    <p>
-      写一个知识点，我想讲清楚它解决什么问题、为什么这样做，以及它在机器人上怎么用。
-      写一个项目，我想把过程讲完整，包括最初的设想、做过的尝试、遇到的问题，以及最后怎么验证效果。
-    </p>
+<div class="home-principles">
+  <div class="principle-card">
+    <span class="principle-label">写一个知识点</span>
+    <p>我想讲清楚它解决什么问题、为什么这样做，以及它在机器人上怎么用。</p>
+  </div>
+  <div class="principle-card">
+    <span class="principle-label">写一个项目</span>
+    <p>我想把过程讲完整，包括最初的设想、做过的尝试、遇到的问题，以及最后怎么验证效果。</p>
+  </div>
+</div>
 
 {% assign note_pages = site.pages | where: "notebook_note", true | sort: "path" %}
 {% assign all_notes = site.posts | concat: note_pages %}
-<h2>笔记</h2>
-<ul class="note-index">{% for note in all_notes %}<li><a href="{{ note.url | relative_url | escape }}">{% include note-title.html note=note %}</a>{% if note.series %}<span class="note-series-tag">{{ note.series | escape }}</span>{% endif %}</li>{% else %}<li>还没有发布笔记。</li>{% endfor %}</ul>
+{% assign default_series = "计算机视觉（CV）|SLAM|工程实践" | split: "|" %}
+{% assign custom_series = all_notes | map: "series" | compact | uniq %}
+{% assign all_series = default_series | concat: custom_series | uniq %}
+
+<h2>笔记方向</h2>
+<div class="home-series-grid">
+  {% for name in all_series %}
+    {% assign series_articles = all_notes | where: "series", name %}
+    <div class="series-card">
+      <div class="series-card-name">{{ name | escape }}</div>
+      <div class="series-card-count">
+        {% if series_articles.size > 0 %}
+          已更新 <strong>{{ series_articles.size }}</strong> 篇
+        {% else %}
+          整理中
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<h2>全部笔记</h2>
+{% if all_notes.size > 0 %}
+<ul class="note-index">
+  {% for note in all_notes %}
+  <li>
+    <a class="note-row" href="{{ note.url | relative_url | escape }}">
+      <div class="note-row-main">
+        <span class="note-row-title">{% include note-title.html note=note %}</span>
+        {% if note.series or note.subseries %}
+        <span class="note-row-meta">
+          {{ note.series | escape }}{% if note.subseries %} / {{ note.subseries | escape }}{% endif %}{% if note.topic %} / {{ note.topic | escape }}{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <span class="note-row-arrow" aria-hidden="true">→</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-hint">还没有发布笔记。</p>
+{% endif %}

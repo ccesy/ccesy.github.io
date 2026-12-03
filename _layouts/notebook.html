@@ -72,6 +72,8 @@
   <main>
     {% if page.series %}
       <p class="note-breadcrumb">{{ page.series | escape }}{% if page.subseries %}<span>/</span>{{ page.subseries | escape }}{% endif %}{% if page.topic %}<span>/</span>{{ page.topic | escape }}{% endif %}</p>
+    {% elsif page.kicker %}
+      <p class="note-breadcrumb">{{ page.kicker | escape }}</p>
     {% endif %}
     <h1>{% include note-title.html note=page %}</h1>
     {{ content }}
