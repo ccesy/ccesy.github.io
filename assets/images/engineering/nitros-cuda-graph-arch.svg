@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="376" viewBox="0 0 720 376" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">NITROS 与 CUDA Graph 分层协作架构及显存地址冲突</title>
+  <desc id="desc">外层节点之间通过 NITROS 显存指针零拷贝串联，内层推理或计算节点内部通过 CUDA Graph 将大量小 Kernel 打包为单次发射；下方标出 NITROS 动态显存池轮换指针与 CUDA Graph 静态绑定地址之间的核心冲突。</desc>
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#1f614d"/>
+    </marker>
+    <marker id="arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#b85d3b"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #243630; }
+    .h-title { font-size: 18px; font-weight: 700; }
+    .h-sub { font-size: 13px; fill: #5a6962; }
+    .box-title { font-size: 13px; font-weight: 700; fill: #1f614d; }
+    .node-t { font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+    .node-s { font-size: 10.5px; fill: #5a6962; text-anchor: middle; }
+    .edge-t { font-size: 10.5px; font-weight: 600; fill: #1f614d; text-anchor: middle; }
+    .inner-t { font-size: 11px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+    .conf-title { font-size: 13.5px; font-weight: 700; fill: #a64d32; }
+    .conf-t { font-size: 12px; fill: #243630; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #1f614d; font-weight: 600; }
+  </style>
+
+  <!-- 背景 -->
+  <rect width="720" height="376" rx="12" fill="#fafaf6"/>
+
+  <!-- 标题 -->
+  <text class="h-title" x="24" y="34">外层 NITROS + 内层 CUDA Graph：分层互补架构</text>
+  <text class="h-sub" x="24" y="55">节点间用 NITROS 省掉内存拷贝，单节点内部用 CUDA Graph 省掉 CPU 调度开销</text>
+
+  <!-- 外层容器框 -->
+  <rect x="24" y="72" width="672" height="176" rx="10" fill="#ffffff" stroke="#8ab8a6" stroke-width="1.3" stroke-dasharray="6 3"/>
+  <text class="box-title" x="40" y="96">外层：ROS 2 component_container（同进程 NITROS 零拷贝链路）</text>
+
+  <!-- 节点 1：相机 -->
+  <rect x="40" y="114" width="102" height="52" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+  <text class="node-t" x="91" y="137">相机节点</text>
+  <text class="node-s" x="91" y="154">采集图像</text>
+
+  <path d="M142 140 L186 140" stroke="#1f614d" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <text class="edge-t" x="164" y="131">显存指针</text>
+
+  <!-- 节点 2：预处理 -->
+  <rect x="190" y="114" width="102" height="52" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+  <text class="node-t" x="241" y="137">预处理节点</text>
+  <text class="node-s" x="241" y="154">去畸变 / 缩放</text>
+
+  <path d="M292 140 L336 140" stroke="#1f614d" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <text class="edge-t" x="314" y="131">显存指针</text>
+
+  <!-- 节点 3：推理/计算节点（高亮内层 CUDA Graph） -->
+  <rect x="340" y="106" width="206" height="126" rx="8" fill="#e9f2ed" stroke="#1f614d" stroke-width="1.5"/>
+  <text class="node-t" x="443" y="128" fill="#164839">推理 / 核心计算节点</text>
+  <text class="node-s" x="443" y="144">内层：CUDA Graph（一次 Launch）</text>
+
+  <!-- Graph 内部 DAG 小块 -->
+  <rect x="356" y="158" width="44" height="24" rx="4" fill="#1f614d"/>
+  <text class="inner-t" x="378" y="174">K1</text>
+  <path d="M400 170 L416 170" stroke="#1f614d" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <rect x="420" y="158" width="44" height="24" rx="4" fill="#1f614d"/>
+  <text class="inner-t" x="442" y="174">K2</text>
+  <path d="M464 170 L480 170" stroke="#1f614d" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <rect x="484" y="158" width="46" height="24" rx="4" fill="#1f614d"/>
+  <text class="inner-t" x="507" y="174">... Kn</text>
+
+  <text class="node-s" x="443" y="208">把几十上百个小 Kernel 打包成 DAG</text>
+  <text class="node-s" x="443" y="222">单次提交，消除 CPU 调度瓶颈</text>
+
+  <path d="M546 140 L584 140" stroke="#1f614d" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <text class="edge-t" x="565" y="131">显存指针</text>
+
+  <!-- 节点 4：后处理 -->
+  <rect x="588" y="114" width="92" height="52" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+  <text class="node-t" x="634" y="137">后处理节点</text>
+  <text class="node-s" x="634" y="154">输出结果</text>
+
+  <!-- 下方：核心冲突说明卡片 -->
+  <rect x="24" y="264" width="672" height="92" rx="8" fill="#fdf6f3" stroke="#d9a794" stroke-width="1.2"/>
+  <text class="conf-title" x="40" y="288">结合时的核心冲突：动态显存池 vs 静态绑定地址</text>
+
+  <!-- 左：NITROS 动态池 -->
+  <text class="conf-t" x="40" y="314">NITROS 显存池每帧轮换指针：</text>
+  <text class="code" x="218" y="314">ptr_A → ptr_B → ptr_C</text>
+  <text class="conf-t" x="40" y="338">CUDA Graph 捕获时写死地址：</text>
+  <text class="code" x="218" y="338">固定绑定捕获时的旧地址</text>
+
+  <!-- 右：结论提示 -->
+  <line x1="406" y1="298" x2="406" y2="344" stroke="#e6c4b6" stroke-width="1.2"/>
+  <text class="conf-t" x="424" y="314">直接重放会读错旧数据！</text>
+  <text class="h-sub" x="424" y="338">需用 静态缓冲拷贝 / 按地址缓存图 / 动态更新参数 解决</text>
+</svg>

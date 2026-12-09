@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="368" viewBox="0 0 720 368" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">原生 ROS 2 与 NITROS 零拷贝数据流对比</title>
+  <desc id="desc">上半部分展示原生 ROS 2 中数据在 GPU 显存和 CPU 内存之间反复拷贝的过程；下半部分展示 NITROS 在同进程节点间直接传递显存指针实现零拷贝，遇普通节点自动回退转换。</desc>
+  <defs>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#b85d3b"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#1f614d"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c8c84"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #243630; }
+    .h-title { font-size: 18px; font-weight: 700; }
+    .h-sub { font-size: 13px; fill: #5a6962; }
+    .sec-title { font-size: 14px; font-weight: 700; }
+    .sec-warn { fill: #a64d32; }
+    .sec-ok { fill: #1f614d; }
+    .node-t { font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+    .node-s { font-size: 10.5px; fill: #5a6962; text-anchor: middle; }
+    .label-w { font-size: 11px; fill: #a64d32; font-weight: 600; text-anchor: middle; }
+    .label-ok { font-size: 11px; fill: #1f614d; font-weight: 600; text-anchor: middle; }
+    .label-g { font-size: 11px; fill: #5a6962; text-anchor: middle; }
+  </style>
+
+  <!-- 背景 -->
+  <rect width="720" height="368" rx="12" fill="#fafaf6"/>
+
+  <!-- 标题 -->
+  <text class="h-title" x="24" y="34">原生 ROS 2 vs NITROS：告别节点间的显存—内存反复“搬砖”</text>
+  <text class="h-sub" x="24" y="55">借助 Type Adaptation（类型适配）与 Type Negotiation（类型协商），让图像全程留在硬件显存中</text>
+
+  <!-- 上半区：原生 ROS 2 -->
+  <rect x="24" y="72" width="672" height="122" rx="8" fill="#ffffff" stroke="#dfe4dc"/>
+  <text class="sec-title sec-warn" x="40" y="96">原生 ROS 2：每个 Topic 都要经过 CPU 内存与消息封装</text>
+
+  <!-- 节点流 -->
+  <g>
+    <rect x="40" y="114" width="112" height="44" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+    <text class="node-t" x="96" y="134">上游节点</text>
+    <text class="node-s" x="96" y="150">GPU 算完图像</text>
+
+    <path d="M152 136 L206 136" stroke="#b85d3b" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+    <text class="label-w" x="179" y="128">D2H 拷贝</text>
+
+    <rect x="210" y="114" width="128" height="44" rx="6" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="node-t sec-warn" x="274" y="134">CPU 内存</text>
+    <text class="node-s" x="274" y="150">sensor_msgs/Image</text>
+
+    <path d="M338 136 L392 136" stroke="#b85d3b" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+    <text class="label-w" x="365" y="128">Topic 传输</text>
+
+    <rect x="396" y="114" width="112" height="44" rx="6" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="node-t sec-warn" x="452" y="134">CPU 接收</text>
+    <text class="node-s" x="452" y="150">解包 / 格式转换</text>
+
+    <path d="M508 136 L562 136" stroke="#b85d3b" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+    <text class="label-w" x="535" y="128">H2D 拷贝</text>
+
+    <rect x="566" y="114" width="112" height="44" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+    <text class="node-t" x="622" y="134">下游节点</text>
+    <text class="node-s" x="622" y="150">回到 GPU 显存</text>
+  </g>
+  <text class="h-sub" x="40" y="180">多路高帧率相机下，CPU 算力和内存带宽被大量消耗在无意义的拷贝上</text>
+
+  <!-- 下半区：NITROS -->
+  <rect x="24" y="208" width="672" height="140" rx="8" fill="#ffffff" stroke="#c7d8cf" stroke-width="1.2"/>
+  <text class="sec-title sec-ok" x="40" y="232">NITROS（同一 component_container 进程内）：显存指针直传 Zero-Copy</text>
+
+  <!-- 同进程虚线框 -->
+  <rect x="38" y="246" width="460" height="86" rx="8" fill="#f5f9f6" stroke="#8ab8a6" stroke-dasharray="5 3"/>
+  <text class="label-ok" x="268" y="324">同一进程 · 协商成功 → 仅传递 GPU / VIC / DLA 显存句柄（零拷贝）</text>
+
+  <g>
+    <rect x="52" y="258" width="126" height="46" rx="6" fill="#1f614d"/>
+    <text class="node-t" x="115" y="278" fill="#ffffff">NITROS 上游节点</text>
+    <text class="node-s" x="115" y="294" fill="#d6e7de">NitrosImage</text>
+
+    <path d="M178 281 L322 281" stroke="#1f614d" stroke-width="2.2" marker-end="url(#arr-ok)"/>
+    <rect x="206" y="264" width="90" height="20" rx="10" fill="#e2ede7" stroke="#8ab8a6"/>
+    <text class="label-ok" x="251" y="278">显存指针直传</text>
+
+    <rect x="328" y="258" width="154" height="46" rx="6" fill="#1f614d"/>
+    <text class="node-t" x="405" y="278" fill="#ffffff">NITROS 下游节点</text>
+    <text class="node-s" x="405" y="294" fill="#d6e7de">直接读取同一块显存</text>
+  </g>
+
+  <!-- 右侧 Fallback 到普通节点 -->
+  <path d="M482 281 L554 281" stroke="#7c8c84" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-gray)"/>
+  <text class="label-g" x="518" y="272">自动 Fallback</text>
+
+  <rect x="560" y="258" width="120" height="46" rx="6" fill="#f0f2eb" stroke="#c7d1c7"/>
+  <text class="node-t" x="620" y="278">普通 ROS 2 节点</text>
+  <text class="node-s" x="620" y="294">rviz2 / ros2 bag</text>
+  <text class="label-g" x="620" y="324">无缝兼容开源生态</text>
+</svg>

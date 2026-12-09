@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">传统 CUDA Stream 与 CUDA Graph 执行时间轴对比</title>
+  <desc id="desc">上半部分展示传统 CUDA Stream 模式下 CPU 逐个发起 Launch，导致 GPU 上出现大量空白等待间隙（Bubble）；下半部分展示 CUDA Graph 模式下 CPU 仅发射一次，GPU 紧密连续执行全部 Kernel。</desc>
+  <defs>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8fa097"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#1f614d"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #243630; }
+    .h-title { font-size: 18px; font-weight: 700; }
+    .h-sub { font-size: 13px; fill: #5a6962; }
+    .sec-title { font-size: 14px; font-weight: 700; }
+    .sec-warn { fill: #a64d32; }
+    .sec-ok { fill: #1f614d; }
+    .lane { font-size: 13px; font-weight: 600; fill: #4a5e56; }
+    .blk-cpu { font-size: 11px; font-weight: 600; fill: #6e4535; text-anchor: middle; }
+    .blk-gpu { font-size: 12px; font-weight: 600; fill: #164839; text-anchor: middle; }
+    .blk-graph { font-size: 12px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+    .bubble { font-size: 10.5px; fill: #a64d32; text-anchor: middle; }
+    .badge { font-size: 12px; font-weight: 600; }
+  </style>
+
+  <!-- 背景 -->
+  <rect width="720" height="360" rx="12" fill="#fafaf6"/>
+
+  <!-- 标题 -->
+  <text class="h-title" x="24" y="34">传统 CUDA Stream vs CUDA Graph：消除小算子间的等待空隙</text>
+  <text class="h-sub" x="24" y="55">当单个 Kernel 执行时间极短时，CPU 逐次下发指令会成为瓶颈（CPU-bound）</text>
+
+  <!-- 上半区：传统模式 -->
+  <rect x="24" y="72" width="672" height="128" rx="8" fill="#ffffff" stroke="#dfe4dc"/>
+  <text class="sec-title sec-warn" x="40" y="96">传统 CUDA Stream：逐个 Launch，GPU 频繁干等（Bubble）</text>
+
+  <!-- 泳道标签 -->
+  <text class="lane" x="40" y="128">CPU</text>
+  <text class="lane" x="40" y="176">GPU</text>
+  <line x1="88" y1="124" x2="676" y2="124" stroke="#eef1ea" stroke-width="2"/>
+  <line x1="88" y1="172" x2="676" y2="172" stroke="#eef1ea" stroke-width="2"/>
+
+  <!-- CPU Launch 块 -->
+  <g>
+    <rect x="96" y="110" width="76" height="26" rx="4" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="blk-cpu" x="134" y="127">Launch K1</text>
+
+    <rect x="206" y="110" width="76" height="26" rx="4" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="blk-cpu" x="244" y="127">Launch K2</text>
+
+    <rect x="316" y="110" width="76" height="26" rx="4" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="blk-cpu" x="354" y="127">Launch K3</text>
+
+    <rect x="426" y="110" width="76" height="26" rx="4" fill="#f7ebe5" stroke="#d9a794"/>
+    <text class="blk-cpu" x="464" y="127">Launch K4</text>
+  </g>
+
+  <!-- 虚线连接 CPU -> GPU -->
+  <g stroke="#8fa097" stroke-width="1.3" stroke-dasharray="3 3" fill="none" marker-end="url(#arrow-muted)">
+    <path d="M168 136 L178 156"/>
+    <path d="M278 136 L288 156"/>
+    <path d="M388 136 L398 156"/>
+    <path d="M498 136 L508 156"/>
+  </g>
+
+  <!-- GPU Kernel 块与 Bubble -->
+  <g>
+    <rect x="176" y="159" width="44" height="26" rx="4" fill="#e2ede7" stroke="#8ab8a6"/>
+    <text class="blk-gpu" x="198" y="176">K1</text>
+
+    <rect x="224" y="161" width="58" height="22" rx="3" fill="none" stroke="#d9a794" stroke-dasharray="3 3"/>
+    <text class="bubble" x="253" y="176">Bubble</text>
+
+    <rect x="286" y="159" width="44" height="26" rx="4" fill="#e2ede7" stroke="#8ab8a6"/>
+    <text class="blk-gpu" x="308" y="176">K2</text>
+
+    <rect x="334" y="161" width="58" height="22" rx="3" fill="none" stroke="#d9a794" stroke-dasharray="3 3"/>
+    <text class="bubble" x="363" y="176">Bubble</text>
+
+    <rect x="396" y="159" width="44" height="26" rx="4" fill="#e2ede7" stroke="#8ab8a6"/>
+    <text class="blk-gpu" x="418" y="176">K3</text>
+
+    <rect x="444" y="161" width="58" height="22" rx="3" fill="none" stroke="#d9a794" stroke-dasharray="3 3"/>
+    <text class="bubble" x="473" y="176">Bubble</text>
+
+    <rect x="506" y="159" width="44" height="26" rx="4" fill="#e2ede7" stroke="#8ab8a6"/>
+    <text class="blk-gpu" x="528" y="176">K4</text>
+  </g>
+
+  <!-- 传统总耗时标注 -->
+  <text class="badge sec-warn" x="566" y="176">总耗时较长</text>
+
+  <!-- 下半区：CUDA Graph 模式 -->
+  <rect x="24" y="214" width="672" height="126" rx="8" fill="#ffffff" stroke="#c7d8cf" stroke-width="1.2"/>
+  <text class="sec-title sec-ok" x="40" y="238">CUDA Graph：提前录制为 DAG，CPU 只需提交 1 次，GPU 紧密连续执行</text>
+
+  <text class="lane" x="40" y="270">CPU</text>
+  <text class="lane" x="40" y="316">GPU</text>
+  <line x1="88" y1="266" x2="676" y2="266" stroke="#eef1ea" stroke-width="2"/>
+  <line x1="88" y1="312" x2="676" y2="312" stroke="#eef1ea" stroke-width="2"/>
+
+  <!-- CPU 单次提交 -->
+  <rect x="96" y="252" width="118" height="26" rx="4" fill="#1f614d"/>
+  <text class="blk-graph" x="155" y="269">cudaGraphLaunch</text>
+  <text class="h-sub" x="228" y="269">← CPU 发射完立即释放，去做其他任务</text>
+
+  <!-- 箭头 -->
+  <path d="M180 278 L192 296" stroke="#1f614d" stroke-width="1.6" fill="none" marker-end="url(#arrow-accent)"/>
+
+  <!-- GPU 紧密执行 -->
+  <g>
+    <rect x="190" y="299" width="44" height="26" rx="4" fill="#1f614d"/>
+    <text class="blk-graph" x="212" y="316">K1</text>
+
+    <rect x="237" y="299" width="44" height="26" rx="4" fill="#1f614d"/>
+    <text class="blk-graph" x="259" y="316">K2</text>
+
+    <rect x="284" y="299" width="44" height="26" rx="4" fill="#1f614d"/>
+    <text class="blk-graph" x="306" y="316">K3</text>
+
+    <rect x="331" y="299" width="44" height="26" rx="4" fill="#1f614d"/>
+    <text class="blk-graph" x="353" y="316">K4</text>
+  </g>
+
+  <!-- 节省时间括号标注 -->
+  <line x1="383" y1="312" x2="550" y2="312" stroke="#1f614d" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="383" y1="305" x2="383" y2="319" stroke="#1f614d" stroke-width="1.5"/>
+  <line x1="550" y1="305" x2="550" y2="319" stroke="#1f614d" stroke-width="1.5"/>
+  <text class="badge sec-ok" x="566" y="316">消除空隙，延迟大降</text>
+</svg>

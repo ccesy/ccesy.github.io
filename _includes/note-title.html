@@ -1,5 +1,7 @@
 {%- if include.note.subseries -%}
   {{- include.note.name | split: '.' | pop | join: '.' | escape -}}
-{%- else -%}
+{%- elsif include.note.title -%}
   {{- include.note.title | escape -}}
+{%- else -%}
+  {{- include.note.name | split: '.' | pop | join: '.' | escape -}}
 {%- endif -%}

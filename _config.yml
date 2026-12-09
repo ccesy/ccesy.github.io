@@ -39,3 +39,9 @@ defaults:
       subseries: VSLAM
       topic: SLAM技术
       permalink: /notes/vslam/slam-tech/:basename/
+  - scope:
+      path: "_notes/engineering/*.md"
+      type: pages
+    values:
+      series: 工程实践
+      permalink: /notes/engineering/:basename/
